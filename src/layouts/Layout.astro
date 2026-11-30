@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import SiteMeta from "../components/SiteMeta.astro";
 
 interface Props {
   title?: string;
@@ -24,16 +25,8 @@ const {
     <meta name="apple-mobile-web-app-title" content="Shubham Chugh" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="author" content="Shubham Chugh" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://shubhamchugh.com" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:site" content="@heyshubhamchugh" />
-    <meta name="twitter:creator" content="@heyshubhamchugh" />
+    <SiteMeta title={title} description={description} />
+    <slot name="head" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

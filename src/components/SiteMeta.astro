@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const url = new URL(path, Astro.site);
+const image = new URL('/avatar.jpg', Astro.site);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content="Shubham Chugh" />
+{noindex ? <meta name="robots" content="noindex,follow" /> : <link rel="canonical" href={url.href} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Shubham Chugh" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url.href} />
+<meta property="og:image" content={image.href} />
+<meta property="og:image:alt" content="Shubham Chugh" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:site" content="@heyshubhamchugh" />
+<meta name="twitter:creator" content="@heyshubhamchugh" />

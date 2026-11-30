@@ -1,0 +1,46 @@
+---
+interface Props {
+  crumbs: { title: string; href: string }[];
+}
+
+const { crumbs } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map(({ title, href }, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: title,
+    item: new URL(href, Astro.site).href,
+  })),
+};
+---
+
+<nav aria-label="Breadcrumb" class="course-breadcrumbs">
+  <ol>
+    {crumbs.map(({ title, href }, index) => <li>{index === crumbs.length - 1 ? <span aria-current="page">{title}</span> : <a href={href}>{title}</a>}</li>)}
+  </ol>
+</nav>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+
+<style>
+  .course-breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 0;
+    list-style: none;
+    color: var(--muted, var(--color-fg-2));
+    font-size: 13px;
+  }
+
+  .course-breadcrumbs li + li::before {
+    content: '/';
+    margin-right: 10px;
+    opacity: .65;
+  }
+
+  .course-breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+</style>

@@ -1,5 +1,46 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { coursePath } from "../course/paths";
+
+const socialProfiles = [
+  ["GitHub", "https://github.com/shruko"],
+  ["YouTube", "https://www.youtube.com/@heyshubhamchugh"],
+  ["Instagram", "https://www.instagram.com/heyshubhamchugh"],
+  ["Facebook", "https://www.facebook.com/heyshubhamchugh"],
+  ["Twitter/X", "https://x.com/heyshubhamchugh"],
+  ["LinkedIn", "https://www.linkedin.com/in/heyshubhamchugh"],
+];
+
+const description = "Shubham Chugh is a developer and performance marketer who builds WinkSend, teaches SEO, and helps businesses with Google Ads, Meta Ads, and analytics.";
+const home = new URL("/", Astro.site).href;
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": home + "#website",
+      url: home,
+      name: "Shubham Chugh",
+      publisher: { "@id": home + "#shubham" },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": home + "#profile",
+      url: home,
+      isPartOf: { "@id": home + "#website" },
+      mainEntity: {
+        "@type": "Person",
+        "@id": home + "#shubham",
+        name: "Shubham Chugh",
+        url: home,
+        image: new URL("/avatar.jpg", Astro.site).href,
+        jobTitle: "Developer and Performance Marketer",
+        description,
+        sameAs: socialProfiles.map(([, href]) => href),
+      },
+    },
+  ],
+};
 
 const skills = [
   { category: "Languages & Frameworks", items: ["PHP", "Laravel", "React.js", "Vue.js", "JavaScript", "HTML/CSS"] },
@@ -71,7 +112,8 @@ const adServices = [
 ];
 ---
 
-<Layout>
+<Layout description={description}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />
   <!-- ═══════════════════════════════════════
        NAVIGATION
   ═══════════════════════════════════════ -->
@@ -100,6 +142,7 @@ const adServices = [
           {label}
         </button>
       ))}
+      <a href={coursePath} class="text-sm text-[var(--color-fg-2)] hover:text-[var(--color-fg-1)]">SEO Course</a>
       <a
         href="mailto:hey@shubhamchugh.com"
         class="text-xs font-medium text-[var(--color-accent)] hover:bg-[rgba(232,98,42,0.12)] border border-[rgba(232,98,42,0.35)] hover:border-[var(--color-accent)] px-4 py-1.5 rounded-lg transition-all duration-150"
@@ -128,6 +171,7 @@ const adServices = [
     <a href="#building"   class="mobile-nav-link text-base text-[var(--color-fg-2)] hover:text-[var(--color-fg-1)] transition-colors">Building</a>
     <a href="#marketing"  class="mobile-nav-link text-base text-[var(--color-fg-2)] hover:text-[var(--color-fg-1)] transition-colors">Marketing</a>
     <a href="#background" class="mobile-nav-link text-base text-[var(--color-fg-2)] hover:text-[var(--color-fg-1)] transition-colors">Background</a>
+    <a href={coursePath} class="mobile-nav-link text-base text-[var(--color-fg-2)] hover:text-[var(--color-fg-1)]">SEO Course</a>
     <a href="mailto:hey@shubhamchugh.com" class="text-sm text-[var(--color-accent)]">hey@shubhamchugh.com ↗</a>
   </div>
 
@@ -145,7 +189,7 @@ const adServices = [
             class="w-24 h-24 rounded-full overflow-hidden border-2"
             style="background: var(--color-raised); border-color: var(--color-border);"
           >
-            <img src="/avatar.jpg" alt="Shubham Chugh" class="w-full h-full object-cover object-top" width="96" height="96" />
+            <img src="/avatar-192.webp" alt="Shubham Chugh" class="w-full h-full object-cover object-top" width="96" height="96" fetchpriority="high" />
           </div>
         </div>
 
@@ -153,10 +197,10 @@ const adServices = [
           <span class="text-[var(--color-fg-2)]" style="font-family: var(--font-sans); font-size: 18px; font-weight: 400; letter-spacing: 0.01em;">Hi, I'm</span>
         </div>
 
-        <div class="hero-item" style="transition-delay: 160ms; margin-bottom: 4px;">
-          <div style="font-family: var(--font-display); font-size: clamp(56px, 10vw, 96px); font-weight: 700; color: var(--color-accent); letter-spacing: -0.03em; line-height: 1.0;">Shubham</div>
-          <div style="font-family: var(--font-display); font-size: clamp(56px, 10vw, 96px); font-weight: 700; color: var(--color-fg-1); letter-spacing: -0.03em; line-height: 1.0;">Chugh.</div>
-        </div>
+        <h1 class="hero-item" style="transition-delay: 160ms; margin-bottom: 4px; font-family: var(--font-display); font-size: clamp(56px, 10vw, 96px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.0;">
+          <span class="block" style="color: var(--color-accent);">Shubham</span>
+          <span class="block" style="color: var(--color-fg-1);">Chugh.</span>
+        </h1>
 
         <div class="hero-item mt-7 mb-5" style="transition-delay: 280ms;">
           <p class="text-[var(--color-fg-2)] max-w-[540px]" style="font-family: var(--font-sans); font-size: 20px; font-weight: 400; line-height: 1.6;">
@@ -168,6 +212,10 @@ const adServices = [
           </p>
         </div>
 
+        <p class="mb-5 text-sm text-[var(--color-fg-2)]">
+          Explore my <a href={coursePath} class="accent-link text-[var(--color-accent-h)] underline underline-offset-4">free SEO course</a>.
+        </p>
+
         <div class="hero-item flex flex-wrap gap-2 mb-9" style="transition-delay: 360ms;">
           {["Laravel", "Meta Ads", "Google Ads", "SEO", "WordPress", "Analytics"].map((tech) => (
             <span
@@ -178,15 +226,7 @@ const adServices = [
         </div>
 
         <div class="hero-item flex flex-wrap gap-6 items-center" style="transition-delay: 440ms;">
-          {[
-            ["GitHub",    "https://github.com/shruko"],
-            ["YouTube",   "https://www.youtube.com/@heyshubhamchugh"],
-            ["Instagram", "https://www.instagram.com/heyshubhamchugh"],
-            ["Facebook",  "https://www.facebook.com/heyshubhamchugh"],
-            ["Twitter/X", "https://x.com/heyshubhamchugh"],
-            ["LinkedIn",  "https://www.linkedin.com/in/heyshubhamchugh"],
-            ["Email",     "mailto:hey@shubhamchugh.com"],
-          ].map(([label, href]) => (
+          {[...socialProfiles, ["Email", "mailto:hey@shubhamchugh.com"]].map(([label, href]) => (
             <a
               href={href}
               target={href.startsWith("mailto") ? undefined : "_blank"}
@@ -487,23 +527,16 @@ const adServices = [
         <div class="flex gap-12">
           <div class="flex flex-col gap-2">
             <span class="text-[var(--color-fg-3)] uppercase tracking-[0.1em] mb-1" style="font-size: 10px; font-weight: 600;">Connect</span>
-            {[
-              ["GitHub",    "https://github.com/shruko"],
-              ["YouTube",   "https://www.youtube.com/@heyshubhamchugh"],
-              ["Instagram", "https://www.instagram.com/heyshubhamchugh"],
-              ["Facebook",  "https://www.facebook.com/heyshubhamchugh"],
-              ["Twitter/X", "https://x.com/heyshubhamchugh"],
-              ["LinkedIn",  "https://www.linkedin.com/in/heyshubhamchugh"],
-            ].map(([label, href]) => (
+            {socialProfiles.map(([label, href]) => (
               <a href={href} target="_blank" rel="noopener" class="footer-link text-[var(--color-fg-3)] hover:text-[var(--color-accent)] transition-colors" style="font-size: 13px;">{label}</a>
             ))}
           </div>
           <div class="flex flex-col gap-2">
             <span class="text-[var(--color-fg-3)] uppercase tracking-[0.1em] mb-1" style="font-size: 10px; font-weight: 600;">Legal</span>
             {[
-              ["Terms & Conditions", "/terms"],
-              ["Privacy Policy",     "/privacy"],
-              ["Refund Policy",      "/refund"],
+              ["Terms & Conditions", "/terms/"],
+              ["Privacy Policy",     "/privacy/"],
+              ["Refund Policy",      "/refund/"],
             ].map(([label, href]) => (
               <a href={href} class="footer-link text-[var(--color-fg-3)] hover:text-[var(--color-accent)] transition-colors" style="font-size: 13px;">{label}</a>
             ))}

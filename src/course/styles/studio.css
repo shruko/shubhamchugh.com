@@ -1,0 +1,49 @@
+/* Recording palette, independent of the student website's theme. */
+.lesson-player.teach {
+  --studio-yellow:#ffda16;
+  --studio-cream:#fff8e8;
+  --studio-ink:#24231f;
+  --bg:#242421;
+  --surface:#30302b;
+  --surface-subtle:#383830;
+  --text:#fff8e8;
+  --muted:#bdb9ab;
+  --line:#505047;
+  --accent:#ffda16;
+  --accent-strong:#ffda16;
+  --accent-soft:#3e3b24;
+  --accent-text:#ffda16;
+  color:var(--text);
+  background:var(--bg);
+  color-scheme:dark;
+}
+.lesson-player.teach[data-studio-theme="light"] {
+  --bg:#fff8e8;
+  --surface:#fffdf5;
+  --surface-subtle:#f0e9d9;
+  --text:#24231f;
+  --muted:#686456;
+  --line:#d7ceba;
+  --accent-text:#725900;
+  --accent-soft:#ffed9b;
+  color-scheme:light;
+}
+.teach .button-primary { background:var(--studio-yellow); color:var(--studio-ink); }
+.teach .button-primary:hover { background:#ffe55f; }
+.teach .brand-icon { background:var(--studio-yellow); color:var(--studio-ink); }
+.teach .scene-heading h1 { color:var(--text); }
+.teach .scene-heading h1 mark { background:none; color:var(--accent-text); }
+.teach .scene-meta > .meta-divider,
+.teach .scene-meta > span:last-child { display:none; }
+.teach .presenter-toolbar,
+.teach .lesson-header { background:var(--bg); }
+.teach .outline-icon { border-color:var(--line); background:transparent; }
+
+/* Keep the simple search-process diagram chosen by the instructor. */
+.teach .react-flow__background { opacity:.22; }
+.teach .flow-node { background:var(--surface); border-radius:15px; border-color:var(--line); }
+.teach .flow-node > strong { font-size:26px; }
+.teach .flow-node > span:last-of-type { display:none; }
+.teach .flow-node.current { background:var(--studio-cream); border-color:var(--studio-yellow); color:var(--studio-ink); box-shadow:0 0 0 5px #ffda1617; }
+.teach .flow-node.current > strong,
+.teach .flow-node.current .node-step { color:var(--studio-ink); }

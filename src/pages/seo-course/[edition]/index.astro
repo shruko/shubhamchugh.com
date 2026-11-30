@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../../../course/layouts/BaseLayout.astro';
+import ThemeToggle from '../../../course/components/ThemeToggle';
+import CourseBreadcrumbs from '../../../course/components/CourseBreadcrumbs.astro';
+import { editions } from '../../../course/editions';
+import { coursePath, editionPath, lessonPath, playerPath } from '../../../course/paths';
+import { ChartNoAxesColumnIncreasing, BookOpen, Play, MonitorPlay, MousePointer2, Globe, Search, ScanLine, Database, Check, Keyboard, ExternalLink, ArrowDown, ChevronDown } from 'lucide-react';
+
+export function getStaticPaths() {
+  return editions.map(edition => ({ params: { edition: edition.year }, props: { edition } }));
+}
+
+const { edition } = Astro.props;
+const { year, title, description, lessons } = edition;
+const currentEditionPath = editionPath(year);
+const crumbs = [
+  { title: 'Home', href: '/' },
+  { title: 'SEO course', href: coursePath },
+  { title, href: currentEditionPath },
+];
+---
+<BaseLayout title={`${title}: Lessons and Exercises | Shubham Chugh`} description={description}>
+  <header class="site-header page-width">
+    <a class="brand" href={currentEditionPath} aria-label="SEO Visual Learning Studio home"><span class="brand-icon"><ChartNoAxesColumnIncreasing size={23}/></span><span>SEO <span class="brand-light">Visual Studio</span><small>LEARN BY EXPLORING</small></span></a>
+    <nav class="header-nav" aria-label="Main navigation"><a href="#lessons" class="active">The course</a><a href="#how-it-works">How it works</a><span class="header-divider"></span><ThemeToggle client:load /><span class="course-year">{year} EDITION</span></nav>
+  </header>
+  <main id="main">
+    <div class="page-width edition-breadcrumbs"><CourseBreadcrumbs crumbs={crumbs} /></div>
+    <section class="hero page-width">
+      <div class="hero-copy"><div class="eyebrow"><span class="small-line"></span> FREE COURSE BY SHUBHAM CHUGH</div><h1>{title}<br/><span>Learn SEO by doing.</span></h1><p>{description}</p><div class="hero-actions"><a class="button button-primary" href="#lessons">Browse lessons <ArrowDown size={17}/></a></div><div class="hero-meta"><span><Check size={16}/>No sign-up needed</span><span><MousePointer2 size={16}/>Learn by doing</span><span><BookOpen size={16}/>Beginner friendly</span></div></div>
+      <div class="hero-visual" aria-label="Conceptual diagram: a website can be discovered, crawled, and indexed"><div class="preview-query"><Search size={20}/><span>How does a page reach search?</span></div><div class="preview-diagram"><div class="preview-node main-node"><Globe size={32}/><span>Your website</span></div><svg class="preview-branches" viewBox="0 0 400 75" aria-hidden="true"><path d="M200 0V30H64V74M200 30V74M200 30H336V74" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="200" cy="30" r="4" fill="currentColor"/></svg><div class="preview-stages"><div><Search size={24}/><strong>Discover</strong><small>Find the URL</small></div><div><ScanLine size={24}/><strong>Crawl</strong><small>Read the page</small></div><div><Database size={24}/><strong>Index</strong><small>Understand it</small></div></div></div><div class="preview-insight"><span class="insight-symbol">≠</span><p><strong>Being live isn’t the same as being found.</strong></p></div></div>
+    </section>
+    <section id="lessons" class="course-section page-width" aria-labelledby="lessons-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="lessons-title">Course lessons</h2>
+          <p class="course-mode-guide">Each lesson has two views. Students use Practice Mode for exercises. Instructors use Teach Mode to present or record.</p>
+        </div>
+      </div>
+      <div class="catalog-toolbar">
+        <label class="catalog-search" hidden>
+          <Search size={18} aria-hidden="true"/>
+          <span class="sr-only">Search lessons or topics</span>
+          <input type="search" placeholder="Search lessons or topics" autocomplete="off" aria-controls="lesson-grid" />
+        </label>
+        <span class="catalog-count muted" role="status">{lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}</span>
+      </div>
+      <div id="lesson-grid" class="lesson-grid">
+        {lessons.map(lesson => {
+          const href = lessonPath(year, lesson.slug);
+          const topics = [`Lesson ${lesson.number}`, lesson.shortTitle, lesson.objective, ...lesson.scenes.map(scene => scene.menuTitle)].join(' ');
+          return <article class="lesson-card" aria-labelledby={`lesson-${lesson.number}-title`} data-lesson-topics={topics.toLowerCase()}>
+            <span class="lesson-number">LESSON {lesson.number}</span>
+            <h3 id={`lesson-${lesson.number}-title`}><a href={href}>{lesson.shortTitle}</a></h3>
+            <p>{lesson.objective}</p>
+            <div class="lesson-card-actions">
+              <a class="button button-primary" href={playerPath(year, lesson.slug, "practice")} aria-label={`Practice as a student — ${lesson.shortTitle}`}><Play size={16} fill="currentColor"/>Practice as a student</a>
+              <a class="button button-outline" href={playerPath(year, lesson.slug, "teach")} aria-label={`Present or record — ${lesson.shortTitle}`}><MonitorPlay size={17}/>Present or record</a>
+            </div>
+            <details class="lesson-outline">
+              <summary>{lesson.scenes.length} {lesson.scenes.length === 1 ? 'scene' : 'scenes'} <ChevronDown size={15} aria-hidden="true"/></summary>
+              <ol class="lesson-preview-list">
+                {lesson.scenes.map((scene, index) => <li><a href={playerPath(year, lesson.slug, "practice", index + 1)}><span>{String(index + 1).padStart(2, '0')}</span>{scene.menuTitle}</a></li>)}
+              </ol>
+            </details>
+          </article>;
+        })}
+      </div>
+      <p class="catalog-empty muted" hidden>No lessons match your search.</p>
+    </section>
+    <section id="how-it-works" class="how-section page-width"><div class="eyebrow">LESS WATCHING. MORE UNDERSTANDING.</div><h2>Your browser is the classroom.</h2><div class="how-grid"><article><MousePointer2 size={23}/><h3>Explore a concept</h3><p>Click through diagrams, compare examples and reveal the idea one step at a time.</p></article><article><Keyboard size={23}/><h3>Teach at your pace</h3><p>Open Teach Mode for a clean canvas, keyboard controls and space for your OBS camera.</p></article><article><BookOpen size={23}/><h3>Make it practical</h3><p>Apply each lesson to a page on your own website. Your exercise answers are saved in this browser.</p></article></div></section>
+  </main>
+  <footer class="site-footer page-width"><span>SEO Visual Learning Studio <span class="muted">/ {title} by <a href="/">Shubham Chugh</a></span></span><a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" target="_blank" rel="noreferrer">Grounded in Google Search Central <ExternalLink size={14}/></a></footer>
+</BaseLayout>
+
+<script>
+  const catalog = document.querySelector('#lessons');
+  const search = catalog?.querySelector<HTMLInputElement>('.catalog-search input');
+  const count = catalog?.querySelector('.catalog-count');
+  const empty = catalog?.querySelector<HTMLElement>('.catalog-empty');
+
+  if (search && count && empty) {
+    const cards = Array.from(catalog!.querySelectorAll<HTMLElement>('[data-lesson-topics]'));
+    const filterLessons = () => {
+      const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const card of cards) {
+        const matches = terms.every(term => card.dataset.lessonTopics!.includes(term));
+        card.hidden = !matches;
+        shown += Number(matches);
+      }
+      count.textContent = terms.length ? `${shown} of ${cards.length} lessons` : `${cards.length} ${cards.length === 1 ? 'lesson' : 'lessons'}`;
+      empty.hidden = shown > 0;
+    };
+    search.closest('label')?.removeAttribute('hidden');
+    search.addEventListener('input', filterLessons);
+    window.addEventListener('pageshow', filterLessons);
+    filterLessons();
+  }
+</script>
+
+<style>
+  .edition-breadcrumbs {
+    padding-top: 16px;
+  }
+
+  .lesson-card h3 a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .site-footer span a {
+    display: inline;
+  }
+
+  .course-section h2 {
+    margin-top: 0;
+  }
+
+  .course-mode-guide {
+    max-width: 640px;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .catalog-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 16px;
+  }
+
+  .catalog-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 330px;
+    min-width: 0;
+    padding-inline: 12px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+  }
+
+  .catalog-search[hidden] {
+    display: none;
+  }
+
+  .catalog-search:focus-within {
+    border-color: var(--accent-strong);
+  }
+
+  .catalog-search input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 14px;
+    color: var(--text);
+    background: transparent;
+  }
+
+  .catalog-count,
+  .catalog-empty {
+    font-size: 13px;
+  }
+
+  .catalog-count {
+    white-space: nowrap;
+  }
+
+  .catalog-empty {
+    padding-block: 20px;
+  }
+
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    align-items: start;
+    gap: clamp(14px, 2vw, 24px);
+  }
+
+  .lesson-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .lesson-outline {
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+  }
+
+  .lesson-outline summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .lesson-outline summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lesson-outline[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  .lesson-preview-list {
+    margin-top: 0;
+  }
+</style>
