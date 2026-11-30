@@ -60,4 +60,4 @@ Inspect the affected states at 1920×1080 and in the actual recording viewport, 
 
 After browser viewport previews, clear device/viewport emulation before handing back the browser. Confirm the footer fits the actual visible window; a forced taller viewport can crop the user's capture even when layout measurements pass.
 
-Run the personal site locally and open the relevant edition under `/seo-course/`. The course player and the written lesson pages are built with the rest of the site.
+Run the personal site locally and open `/seo-course`. Choose a lesson to read it on the course page or open it in the shared player.

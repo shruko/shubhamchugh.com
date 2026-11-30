@@ -47,19 +47,17 @@ Feel free to check [our documentation](https://docs.astro.build) or jump into ou
 
 ## Update the SEO course
 
-The hub at `/seo-course/` features the first published entry in `src/course/editions.ts`
-and links to earlier editions. Add future editions above 2027 and keep each
-published edition’s year and lesson slugs stable so old video links keep working.
+- `/seo-course` contains the syllabus and written lessons.
+- `/seo-course/play?lesson=keyword-research&mode=practice` opens an interactive lesson.
+  Use `mode=teach` to record. Add one-based `scene` and `step` parameters to share a specific point.
 
-- `/seo-course/2027/` lists that edition’s lessons and interactive scenes.
-- `/seo-course/2027/lessons/<slug>/` is the written lesson and canonical URL.
-- `/seo-course/2027/lessons/<slug>/play/?mode=practice` opens the exercise.
-  Use `mode=teach` to record, or append a one-based `scene` or `step` to deep-link.
+Keep lesson slugs stable for video links. Use each scene’s `reading` field for
+written explanations and `note` for presenter cues. Practice answers are stored
+in the browser under the course year and lesson slug.
 
-Keep written explanations in each scene’s `reading` field and presenter cues
-in `note`. Astro generates the pages and sitemap at build time. The player
-routes use `noindex` and are excluded from the sitemap. Practice answers are
-stored in the browser for each edition and lesson.
+The shared player stays out of search and the sitemap. When the course is
+ready to launch, set `courseIndexable` to `true` in `src/course/config.ts` to
+enable indexing and sitemap inclusion for the course page.
 
 See the [course authoring guide](docs/seo-course-authoring.md) for slide
 and recording conventions. Run `npm test`, `npm run check` and `npm run build`

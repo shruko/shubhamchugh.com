@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../course/layouts/BaseLayout.astro';
+import LessonPlayer from '../../course/components/lesson/LessonPlayer';
+import { coursePath, coursePlayerPath } from '../../course/paths';
+---
+
+<BaseLayout
+  title="Interactive SEO Lessons | Shubham Chugh"
+  description="Open an interactive lesson in Practice or Teach Mode."
+  pathname={coursePlayerPath}
+  noindex
+>
+  <LessonPlayer client:only="react">
+    <main id="main" class="page-width lesson-loading" slot="fallback">
+      <h1>Interactive SEO lesson</h1>
+      <p role="status">Loading lesson…</p>
+      <a class="text-link" href={coursePath + '#lessons'}>Browse lessons</a>
+    </main>
+  </LessonPlayer>
+  <noscript>
+    <style>.lesson-loading { display: none; }</style>
+    <main class="page-width">
+      <h1>Interactive SEO lesson</h1>
+      <p>Enable JavaScript to open the interactive lesson.</p>
+      <a href={coursePath + '#lessons'}>Read the lessons</a>
+    </main>
+  </noscript>
+</BaseLayout>
+
+<style>
+  .lesson-loading {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding-block: clamp(32px, 6vw, 72px);
+  }
+</style>

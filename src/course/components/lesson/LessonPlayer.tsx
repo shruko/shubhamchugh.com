@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChartNoAxesColumnIncreasing, BookOpen, MonitorPlay, Maximize, Minimize, RotateCcw, RotateCw, Play, Pause, ChevronLeft, ChevronRight, Video, Info, X, Keyboard, CheckCheck, ExternalLink, SlidersHorizontal, EyeOff, Sun, Moon } from 'lucide-react';
 import type { LessonConfig } from '../../data/lessons';
-import { sources } from '../../data/lessons';
+import { lessons, sources } from '../../data/lessons';
+import { courseYear } from '../../config';
+import { coursePath, coursePlayerPath, lessonReadingPath, playerPath } from '../../paths';
 import { Button } from '../ui/button';
 import ThemeToggle from '../ThemeToggle';
 import { usePresentationController } from './PresentationController';
@@ -16,7 +18,7 @@ function readLessonLocation() {
     return Number.isFinite(value) ? Math.trunc(value) - 1 : 0;
   };
   return {
-    mode: params.get('mode') === 'practice' ? 'practice' as const : 'teach' as const,
+    mode: params.get('mode') === 'teach' ? 'teach' as const : 'practice' as const,
     scene: index('scene'),
     step: index('step'),
   };
@@ -30,15 +32,17 @@ function readStudioTheme(): 'dark' | 'light' {
   }
 }
 
-interface Props {
-  lesson: LessonConfig;
-  year: string;
-  courseHref: string;
-  readingHref: string;
-  nextLesson?: { title: string; practice: string; teach: string };
+export default function LessonPlayer() {
+  const [lessonIndex] = useState(() => {
+    const slug = new URLSearchParams(location.search).get('lesson');
+    return Math.max(0, lessons.findIndex(lesson => lesson.slug === slug));
+  });
+  return <InteractiveLesson lesson={lessons[lessonIndex]} nextLesson={lessons[lessonIndex + 1]} />;
 }
 
-export default function LessonPlayer({ lesson, year, courseHref, readingHref, nextLesson }: Props) {
+function InteractiveLesson({ lesson, nextLesson }: { lesson: LessonConfig; nextLesson?: LessonConfig }) {
+  const courseHref = coursePath + '#lessons';
+  const readingHref = lessonReadingPath(lesson.slug);
   const [initial] = useState(readLessonLocation);
   const { state, dispatch } = usePresentationController(lesson, initial);
   const [mode, setMode] = useState(initial.mode);
@@ -85,9 +89,13 @@ export default function LessonPlayer({ lesson, year, courseHref, readingHref, ne
   },[dispatch]);
   useEffect(() => {
     const url = new URL(location.href);
-    url.searchParams.set('mode',mode); url.searchParams.set('scene',String(state.scene + 1)); url.searchParams.set('step',String(state.step + 1));
-    history.replaceState({},'',url);
-  },[mode,state.scene,state.step]);
+    url.pathname = coursePlayerPath;
+    url.searchParams.set('lesson', lesson.slug);
+    url.searchParams.set('mode', mode);
+    url.searchParams.set('scene', String(state.scene + 1));
+    url.searchParams.set('step', String(state.step + 1));
+    history.replaceState({}, '', url);
+  }, [lesson.slug, mode, state.scene, state.step]);
   useEffect(() => {
     const update = () => setFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange',update);
@@ -124,7 +132,7 @@ export default function LessonPlayer({ lesson, year, courseHref, readingHref, ne
     <div className="lesson-layout" ref={recordingViewport}>{mode === 'practice' && <aside className="lesson-sidebar"><a className="back-course" href={courseHref}><ChevronLeft size={16}/>The course</a><span className="eyebrow">LESSON {lesson.number}</span><h2>{lesson.shortTitle}</h2><p>{lesson.objective}</p><a className="text-link read-lesson-link" href={readingHref}>Read the lesson</a><nav aria-label="Lesson scenes">{lesson.scenes.map((item,index) => <button key={item.id} onClick={() => selectScene(index)} className={state.scene === index ? 'selected' : ''} aria-current={state.scene === index ? 'step' : undefined}><span>{String(index + 1).padStart(2,'0')}</span><span>{item.menuTitle}</span>{state.scene > index && <CheckCheck size={15}/>}</button>)}</nav><div className="sidebar-note"><MouseKeyboard/><span>Explore freely.<br/>You control the pace.</span></div></aside>}
       <main id="main" className="lesson-main"><div className="scene-navigation"><div className="scene-meta"><span className="eyebrow">SCENE {String(state.scene + 1).padStart(2,'0')} <span className="muted">/ {String(lesson.scenes.length).padStart(2,'0')}</span></span><span className="meta-divider"/><span>{scene.eyebrow}</span></div>{mode === 'teach' ? <div className="scene-dot-nav" aria-label="Jump to a scene">{lesson.scenes.map((item,index) => <button key={item.id} className={`${index === state.scene ? 'current' : ''} ${index < state.scene ? 'visited' : ''}`} onClick={() => selectScene(index)} aria-label={`Scene ${index+1}: ${item.eyebrow}`} aria-current={index === state.scene ? 'step' : undefined}><span/></button>)}</div> : <label className="scene-picker"><span className="sr-only">Jump to a scene</span><select value={state.scene} onChange={event => selectScene(Number(event.target.value))}>{lesson.scenes.map((item, index) => <option key={item.id} value={index}>{item.menuTitle}</option>)}</select></label>}</div>
         <div className="scene-heading" key={scene.id}><h1>{mode === 'teach' ? <TeachingTitle text={teachingTitle} highlight={teachingHighlight}/> : scene.title.split('\n').map((line,index) => <span key={index}>{index > 0 ? ' ' : ''}{line}</span>)}</h1>{mode === 'practice' && <p>{scene.description}</p>}</div>
-        <section className="scene-container" data-scene={scene.kind} aria-label={`${scene.eyebrow}: interactive explanation`}><AnimatedScene animationKey={`${state.scene}-${state.step}-${state.replay}`} playback={state.playback} onComplete={onComplete}><SceneComponent key={scene.id} scene={scene} storageScope={`${year}:${lesson.slug}`} step={state.step} onStep={onStep} resetKey={state.replay} mode={mode}/></AnimatedScene></section>
+        <section className="scene-container" data-scene={scene.kind} aria-label={`${scene.eyebrow}: interactive explanation`}><AnimatedScene animationKey={`${state.scene}-${state.step}-${state.replay}`} playback={state.playback} onComplete={onComplete}><SceneComponent key={scene.id} scene={scene} storageScope={`${courseYear}:${lesson.slug}`} step={state.step} onStep={onStep} resetKey={state.replay} mode={mode}/></AnimatedScene></section>
         <div className="lesson-bottom"><div className="takeaway"><span className="takeaway-label">THE TAKEAWAY</span><p>{scene.takeaway}</p></div><div className="step-strip" aria-label="Current scene steps">{scene.steps.map((label,index) => <button key={label} onClick={() => onStep(index)} className={index === state.step ? 'selected' : index < state.step ? 'visited' : ''} aria-label={`Step ${index + 1}: ${label}`} aria-current={index === state.step ? 'step' : undefined}><span>{index < state.step ? <CheckCheck size={13}/> : index + 1}</span><span>{label}</span></button>)}</div></div>
         {facecam && mode === 'teach' && <div className="facecam-safe-area" aria-label="Reserved OBS facecam area"><Video size={27}/><span>FACECAM SAFE AREA</span><small>Your OBS camera goes here</small></div>}
       </main>
@@ -135,7 +143,7 @@ export default function LessonPlayer({ lesson, year, courseHref, readingHref, ne
     {notes && <aside className="floating-panel notes-panel" id="lesson-notes" aria-label="Explanatory notes"><div className="panel-heading"><h2>Teaching notes</h2><Button variant="ghost" size="icon" onClick={() => setNotes(false)} aria-label="Close notes"><X size={18}/></Button></div><p>{scene.note}</p><h3>Read the source</h3>{sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={14}/></a>)}<small>Guidance reviewed 21 November 2026. Recheck sources before recording future updates.</small></aside>}
     {help && <aside className="floating-panel shortcut-panel" id="shortcut-panel" aria-label="Keyboard shortcuts"><div className="panel-heading"><h2>Stay in the flow.</h2><Button variant="ghost" size="icon" onClick={() => setHelp(false)} aria-label="Close shortcuts"><X size={18}/></Button></div>{[['→','Next step'],['←','Previous step'],['Space','Play / pause animation'],['R','Replay current step'],['F','Toggle fullscreen'],['H','Hide / show presenter controls'],['Esc','Exit presentation / close panels']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}<p>Text fields and tabs keep their native keys. Reset Scene returns to step 1 and keeps your saved exercise answers.</p></aside>}
     {notice && <div className="notice" role="status">{notice}<Button variant="ghost" size="icon" onClick={() => setNotice('')} aria-label="Dismiss message"><X size={16}/></Button></div>}
-    {finished && <div className="completion-overlay"><section className="completion-panel" aria-label="Lesson complete"><span className="outline-icon"><CheckCheck size={32}/></span><div className="eyebrow">LESSON {lesson.number} COMPLETE</div><h2>{lesson.completion?.title ?? 'A clearer picture of search.'}</h2><p>{mode === 'teach' ? lesson.completion?.teachSummary ?? 'You explored how pages reach search and followed a practical example. Revisit any scene to explain it again.' : lesson.completion?.practiceSummary ?? 'You explored how pages reach search and built a practical starting point. Revisit any scene or copy your action plan before you go.'}</p><div className="completion-actions"><Button onClick={() => setFinished(false)}>{lesson.completion?.reviewLabel ?? (mode === 'teach' ? 'Review the example plan' : 'Review my action plan')}</Button><Button variant="outline" onClick={() => { setFinished(false); selectScene(0); }}>Replay lesson</Button></div>{nextLesson ? <a className="text-link" href={nextLesson[mode]}>Next lesson · {nextLesson.title}</a> : <p className="muted">You’ve reached the end of the available lessons.</p>}<a className="text-link" href={courseHref}>Return to course lessons</a></section></div>}
+    {finished && <div className="completion-overlay"><section className="completion-panel" aria-label="Lesson complete"><span className="outline-icon"><CheckCheck size={32}/></span><div className="eyebrow">LESSON {lesson.number} COMPLETE</div><h2>{lesson.completion?.title ?? 'A clearer picture of search.'}</h2><p>{mode === 'teach' ? lesson.completion?.teachSummary ?? 'You explored how pages reach search and followed a practical example. Revisit any scene to explain it again.' : lesson.completion?.practiceSummary ?? 'You explored how pages reach search and built a practical starting point. Revisit any scene or copy your action plan before you go.'}</p><div className="completion-actions"><Button onClick={() => setFinished(false)}>{lesson.completion?.reviewLabel ?? (mode === 'teach' ? 'Review the example plan' : 'Review my action plan')}</Button><Button variant="outline" onClick={() => { setFinished(false); selectScene(0); }}>Replay lesson</Button></div>{nextLesson ? <a className="text-link" href={playerPath(nextLesson.slug, mode)}>Next lesson · {nextLesson.shortTitle}</a> : <p className="muted">You’ve reached the end of the available lessons.</p>}<a className="text-link" href={courseHref}>Return to course lessons</a></section></div>}
   </div>;
 }
 function MouseKeyboard() { return <Keyboard size={23}/>; }

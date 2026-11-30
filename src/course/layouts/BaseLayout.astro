@@ -3,8 +3,8 @@ import '../styles/global.css';
 import '../styles/studio.css';
 import '../styles/explain.css';
 import SiteMeta from '../../components/SiteMeta.astro';
-interface Props { title: string; description: string; noindex?: boolean }
-const { title, description, noindex = false } = Astro.props;
+interface Props { title: string; description: string; pathname: string; noindex?: boolean }
+const { title, description, pathname, noindex = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -13,7 +13,7 @@ const { title, description, noindex = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b554a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <SiteMeta title={title} description={description} noindex={noindex} />
+    <SiteMeta title={title} description={description} pathname={pathname} noindex={noindex} />
     <script is:inline>
       try { const saved = localStorage.getItem('seo-studio-theme'); document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch { document.documentElement.dataset.theme = 'light'; }
     </script>

@@ -3,11 +3,12 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  pathname?: string;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, pathname } = Astro.props;
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const url = new URL(path, Astro.site);
+const url = new URL(pathname ?? path, Astro.site);
 const image = new URL('/avatar.jpg', Astro.site);
 ---
 
